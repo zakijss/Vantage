@@ -62,6 +62,12 @@
     animation: panelIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
     transition: max-height 0.42s cubic-bezier(0.4, 0, 0.2, 1);
   }
+  /* micrographics: registration marks in two corners of each side panel */
+  .col .panel { position: relative; }
+  .col .panel::after { content: ''; position: absolute; inset: 4px; pointer-events: none; opacity: 0.5;
+    --m: linear-gradient(var(--cyan), var(--cyan));
+    background: var(--m) 0 0 / 7px 1px no-repeat, var(--m) 0 0 / 1px 7px no-repeat,
+                var(--m) 100% 100% / 7px 1px no-repeat, var(--m) 100% 100% / 1px 7px no-repeat; }
   @keyframes panelIn { from { opacity: 0; transform: translateY(10px) scale(0.985); }
     to { opacity: 1; transform: none; } }
   /* collapsible panels */
@@ -418,33 +424,82 @@
      site swaps in its own), letterboxed into the square with object-fit. A
      dashed ring drawn over it is the progress indicator; pathLength sets the
      ring's length to 100 so the dash numbers are percentages. */
-  #load .mark { position: relative; width: 92px; height: 92px; display: grid; place-items: center; }
+  #load .mark { position: relative; width: 124px; height: 124px; display: grid; place-items: center; }
   /* glow sits behind the icon, not on it */
   #load .mark::before { content: ''; position: absolute; inset: -22%;
     border-radius: 50%; background: radial-gradient(circle, var(--cyan-dim) 0%, transparent 68%);
     filter: blur(12px); opacity: 0.5; animation: ldglow 2.8s ease-in-out infinite; }
   #load .mark > * { grid-area: 1 / 1; }
-  #load .logo { position: relative; width: 78%; height: 78%; object-fit: contain; opacity: 0.95; }
+  #load .logo { position: relative; width: 50%; height: 50%; object-fit: contain; opacity: 0.95; }
   #load .icon { position: relative; width: 100%; height: 100%; overflow: visible; }
-  #load .icon .tracer { fill: none; stroke: var(--cyan); stroke-width: 28;
-    stroke-linecap: round; stroke-dasharray: 20 80;
+  /* The dial, outside in: 60 minute ticks with 12 longer ones, turning slowly;
+     the tracer arc; a shorter arc in the second colour going the other way. */
+  #load .icon circle { fill: none; transform-box: fill-box; transform-origin: center; }
+  #load .icon .ticks { stroke: var(--dim); stroke-width: 16; stroke-dasharray: 0.22 1.4467; opacity: 0.55;
+    animation: ldspin 40s linear infinite; }
+  #load .icon .majors { stroke: var(--cyan); stroke-width: 34; stroke-dasharray: 0.3 8.0333; opacity: 0.8;
+    animation: ldspin 40s linear infinite; }
+  #load .icon .tracer { stroke: var(--cyan); stroke-width: 14;
+    stroke-linecap: round; stroke-dasharray: 22 78;
     filter: drop-shadow(0 0 5px var(--cyan)); animation: ldtrace 1.9s linear infinite; }
+  #load .icon .counter { stroke: var(--violet); stroke-width: 8; stroke-linecap: round;
+    stroke-dasharray: 7 43; opacity: 0.85; animation: ldtrace 3.1s linear infinite reverse; }
   @keyframes ldtrace { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+  @keyframes ldspin { to { transform: rotate(360deg); } }
   @keyframes ldglow { 0%,100% { opacity: 0.34; transform: scale(0.94); }
                       50%     { opacity: 0.62; transform: scale(1.06); } }
   @media (prefers-reduced-motion: reduce) {
-    #load .icon .tracer { animation: none; stroke-dasharray: none; opacity: 0.55; }
-    #load .mark::before { animation: none; }
+    #load .icon circle { animation: none; }
+    #load .icon .tracer { stroke-dasharray: none; opacity: 0.55; }
+    #load .icon .counter { display: none; }
+    #load .mark::before, #load .track .lead, #load .st.wait i { animation: none; }
   }
   #load .ttl { font-size: 0.9rem; font-weight: 700; letter-spacing: 0.42em; color: var(--text);
     padding-left: 0.42em; }
   #load .sub { font-size: 0.56rem; letter-spacing: 0.24em; color: var(--dim); text-transform: uppercase; margin-top: -0.7rem; }
-  #load .track { width: 208px; height: 2px; background: rgba(255,255,255,0.08);
-    border-radius: 2px; overflow: hidden; }
+  /* the track is cut into 26 segments */
+  #load .track { width: 208px; height: 3px; background: rgba(255,255,255,0.08); overflow: hidden;
+    -webkit-mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px);
+            mask: repeating-linear-gradient(90deg, #000 0 6px, transparent 6px 8px); }
   #load .track .lead { height: 100%; width: 40%; border-radius: 2px;
     background: linear-gradient(90deg, transparent, var(--cyan), var(--violet), transparent);
     animation: ldsweep 1.3s cubic-bezier(0.5,0,0.5,1) infinite; }
   @keyframes ldsweep { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+  /* Micrographics around the loading screen: a dot grid and cross hairs fading
+     out from the mark, corner brackets, and small readouts in the corners. All
+     of it is decoration except the two status lines, which report real steps. */
+  #load::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat,
+      radial-gradient(circle, rgba(255,255,255,0.09) 1px, transparent 1.4px) 50% 50% / 26px 26px;
+    -webkit-mask: radial-gradient(ellipse 58% 62% at 50% 50%, #000 12%, transparent 72%);
+            mask: radial-gradient(ellipse 58% 62% at 50% 50%, #000 12%, transparent 72%); }
+  #load > :not(.fr) { position: relative; }
+  #load .fr { position: absolute; inset: 18px; pointer-events: none; font-family: var(--mono);
+    font-size: 0.56rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--dim);
+    font-variant-numeric: tabular-nums; }
+  #load .fr > * { position: absolute; }
+  #load .fr .c { width: 16px; height: 16px; border: 0 solid var(--line-strong); }
+  #load .fr .c.tl { top: 0; left: 0; border-width: 1px 0 0 1px; }
+  #load .fr .c.tr { top: 0; right: 0; border-width: 1px 1px 0 0; }
+  #load .fr .c.bl { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
+  #load .fr .c.br { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
+  #load .fr .m.tl { top: 12px; left: 14px; }
+  #load .fr .m.tr { top: 12px; right: 14px; }
+  #load .fr .m.bl { bottom: 12px; left: 14px; display: grid; gap: 0.35rem; }
+  #load .fr .m.br { bottom: 12px; right: 14px; }
+  /* a ruler along the bottom edge, a longer tick every fifth */
+  #load .fr .ruler { left: 50%; bottom: 0; width: min(46vw, 420px); height: 7px; translate: -50% 0; opacity: 0.6;
+    background:
+      repeating-linear-gradient(90deg, var(--dim) 0 1px, transparent 1px 40px) 0 100% / 100% 7px no-repeat,
+      repeating-linear-gradient(90deg, var(--dim) 0 1px, transparent 1px 8px) 0 100% / 100% 3px no-repeat; }
+  #load .st { display: flex; align-items: center; gap: 0.5rem; }
+  #load .st i { width: 5px; height: 5px; border-radius: 50%; background: var(--ok); }
+  #load .st.wait i { background: none; border: 1px solid var(--dim); animation: ldglow 1.2s ease-in-out infinite; }
+  #load .st.wait b { font-weight: 400; opacity: 0.6; }
+  #load .st b { font-weight: 400; color: var(--text); }
+  @media (max-width: 560px) { #load .fr { inset: 10px; } #load .fr .ruler, #load .fr .m.br { display: none; } }
 
   /* Anything under 1000px scrolls: both panel columns come back into normal
      flow over a fixed globe, so a tablet in portrait keeps host stats, disks,
@@ -592,11 +647,25 @@
   <symbol id="i-arrow_forward" viewBox="0 -960 960 960"><path d="M647-440H160v-80h487L423-744l57-56 320 320-320 320-57-56 224-224Z"/></symbol>
 </svg>
 <div id="load">
+  <div class="fr" aria-hidden="true">
+    <i class="c tl"></i><i class="c tr"></i><i class="c bl"></i><i class="c br"></i>
+    <span class="m tl" id="ld-host">ops console</span>
+    <span class="m tr" id="ld-utc"></span>
+    <div class="m bl">
+      <span class="st wait" id="ld-scene"><i></i>scene <b>starting</b></span>
+      <span class="st wait" id="ld-data"><i></i>telemetry <b>waiting</b></span>
+    </div>
+    <span class="m br" id="ld-t">t+0.0 s</span>
+    <span class="ruler"></span>
+  </div>
   <div class="mark">
     <!-- static/logo.svg: replace it (any aspect ratio) to rebrand the loading screen -->
     <img class="logo" src="/static/logo.svg" alt="">
     <svg class="icon" viewBox="0 -960 960 960" aria-hidden="true">
-      <circle class="tracer" cx="480" cy="-480" r="455" pathLength="100"/>
+      <circle class="ticks" cx="480" cy="-480" r="462" pathLength="100"/>
+      <circle class="majors" cx="480" cy="-480" r="453" pathLength="100"/>
+      <circle class="tracer" cx="480" cy="-480" r="392" pathLength="100"/>
+      <circle class="counter" cx="480" cy="-480" r="336" pathLength="100"/>
     </svg>
   </div>
   <div class="ttl">VANTAGE</div>
@@ -819,6 +888,20 @@
     "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
 </script>
 <script>
+/* The loading screen's readouts: the host's label, a UTC clock and the time since
+   the page opened. The two status lines are set by the module (ldStep). */
+{ const g = id => document.getElementById(id), t0 = performance.now();
+  const label = ((window.VANTAGE || {}).host || {}).label;
+  if (label) g('ld-host').textContent = label + ' / ops console';
+  const tick = () => {
+    if (g('load').classList.contains('done')) return;
+    g('ld-utc').textContent = new Date().toISOString().slice(11, 19) + ' utc';
+    g('ld-t').textContent = 't+' + ((performance.now() - t0) / 1000).toFixed(1) + ' s';
+    setTimeout(tick, 100);
+  };
+  tick();
+  window.ldStep = (id, word) => { const n = g(id); n.classList.remove('wait'); n.querySelector('b').textContent = word; };
+}
 /* The page is one module that imports three.js from unpkg.com. If that fails
    the module never runs and the loading screen would wait forever: say why. */
 setTimeout(() => {
@@ -833,7 +916,7 @@ import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
 import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
 import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-window.VANTAGE_STARTED = true;     // only reached once every import above has loaded
+window.VANTAGE_STARTED = true; ldStep('ld-scene', 'ready');     // only reached once every import above has loaded
 
 /* markup for one icon from the sprite at the top of <body> */
 const ic = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
@@ -1737,7 +1820,7 @@ async function poll(){
   try{
     const data = await (await fetch('/api/status')).json();
     if (data.booting){ setTimeout(poll,2500); return; }
-    if (first){ buildNodes(data.services); first=false; }
+    if (first){ buildNodes(data.services); first=false; ldStep('ld-data', data.services.length + ' services'); }
     else paint(data.services);
     renderHud(data);
     syncTailnet(data.tailnet);

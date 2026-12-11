@@ -158,6 +158,10 @@
   .items li .t { flex: 1; min-width: 0; }
   .items li::before { content: ""; }
   .items li.done { color: var(--subdue); }
+  .fix summary { width: fit-content; font-size: 0.85em; color: var(--subdue); cursor: pointer; }
+  .fix p { margin: 6px 0 4px; }
+  .fix pre { margin: 0 0 4px; padding: 8px 10px; border-radius: var(--radius); background: rgba(127, 127, 127, 0.12);
+    font: inherit; font-family: ui-monospace, monospace; font-size: 0.85em; white-space: pre-wrap; overflow-wrap: anywhere; }
   .items li.done .t { text-decoration: line-through; text-decoration-color: var(--subdue); }
   .items li.done::before { background: var(--subdue); border: 0; border-radius: 50%; transform: none; }
   .act { min-height: 32px; padding: 0 14px; }
@@ -380,6 +384,11 @@
       const tx = el('span', 't');
       if (said[it.level]) tx.append(el('span', 'sr', `${said[it.level]}: `));
       tx.append(it.text);
+      if (it.fix) {       // the likely cause and the fix, from the briefing's library
+        const d = el('details', 'fix');
+        d.append(el('summary', null, 'How to fix'), el('p', null, it.cause || ''), el('pre', null, it.fix));
+        tx.append(d);
+      }
       li.append(tx, b);
       ul.append(li);
     }

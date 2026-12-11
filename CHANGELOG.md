@@ -8,6 +8,11 @@ All notable changes are listed here. The format follows
 
 ### Added
 
+- The loading screen has a dial around the logo, a segmented track, corner
+  marks, a UTC clock and two status lines that report when the scene and the
+  first data are ready. Side panels carry small corner marks.
+- A briefing item with a `fix` (and `cause`) shows them under "How to fix". An
+  item at level `ok` is listed but not counted as needing a look.
 - `owner_cap` (`DASH_OWNER_CAP`): a tailnet app capability, forwarded by
   Tailscale Serve, that counts as the owner. Tagged devices carry no tailnet
   login, so until now they had to type the token.

@@ -69,7 +69,7 @@ def with_keys(report, marks, hide_done):
         if hide_done and k in marks:
             continue
         items.append({**it, "key": k, "done": k in marks})
-    left = sum(1 for it in items if not it["done"])
+    left = sum(1 for it in items if not it["done"] and it.get("level") != "ok")   # ok: fixed itself, said once
     return {**report, "items": items, "open": left,
             "status": "attention" if left else "ok", "headline": headline(left)}
 
